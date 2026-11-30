@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#ffffff" id="metaTheme" />
+  <title>Calendario P&amp;L</title>
+  <style>
+    :root {
+      --page-bg: #eef2f6;
+      --card-bg: #ffffff;
+      --card-border: #e2e8f0;
+      --text-main: #2d3748;
+      --text-muted: #7a869a;
+      --btn-bg: #f7f9fc;
+      --btn-border: #e2e8f0;
+      --btn-hover: #edf2f7;
+
+      --cell-bg: #ffffff;
+      --cell-border: #edf0f5;
+      --out-bg: #eef0f3;
+      --out-border: #e5e8ed;
+      --out-text: #a0a8b6;
+
+      --win-bg: #ecfcf2;
+      --win-border: #b8f2d0;
+      --win-text: #10a368;
+
+      --loss-bg: #fef2f2;
+      --loss-border: #fcd2d2;
+      --loss-text: #dc4444;
+
+      --w-win-bg: #c6f4d5;
+      --w-win-border: #96ebb4;
+      --w-win-text: #0d8a58;
+
+      --w-loss-bg: #fedada;
+      --w-loss-border: #fab4b4;
+      --w-loss-text: #c53030;
+
+      --w-zero-bg: #fafbfc;
+      --w-zero-border: #eaeef3;
+
+      --foot-win-bg: #e6f9ee;
+      --foot-win-border: #bef2d4;
+      --foot-loss-bg: #feecec;
+      --foot-loss-border: #fccccb;
+
+      --today-ring: #3b82f6;
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+
+    body.dark {
+      --page-bg: #0c1017;
+      --card-bg: #141923;
+      --card-border: #252e3f;
+      --text-main: #edf2f7;
+      --text-muted: #8a99b2;
+      --btn-bg: #1d2433;
+      --btn-border: #2f3a4f;
+      --btn-hover: #263044;
+
+      --cell-bg: #181e2a;
+      --cell-border: #242d3e;
+      --out-bg: #1b212d;
+      --out-border: #232a38;
+      --out-text: #56637a;
+
+      --win-bg: #133126;
+      --win-border: #1f5c44;
+      --win-text: #3ecf8e;
+
+      --loss-bg: #36171d;
+      --loss-border: #6b2934;
+      --loss-text: #f0606c;
+
+      --w-win-bg: #174130;
+      --w-win-border: #277354;
+      --w-win-text: #4ade9b;
+
+      --w-loss-bg: #481d25;
+      --w-loss-border: #873240;
+      --w-loss-text: #f87171;
+
+      --w-zero-bg: #1a212e;
+      --w-zero-border: #273144;
+
+      --foot-win-bg: #143629;
+      --foot-win-border: #226348;
+      --foot-loss-bg: #3d1920;
+      --foot-loss-border: #782e3a;
+
+      --today-ring: #60a5fa;
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      padding: 16px 10px 28px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--page-bg);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .acc-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .acc-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .acc-name {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .live-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--win-text);
+      display: inline-block;
+    }
+
+    .live-dot.stale { background: #f59e0b; }
+
+    .sync-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .month-label {
+      min-width: 118px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .filter-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .btn {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+      line-height: 1;
+    }
+
+    .btn:hover { background: var(--btn-hover); }
+    .btn.active {
+      border-color: var(--today-ring);
+      color: var(--today-ring);
+    }
+
+    .notice {
+      background: var(--btn-bg);
+      border: 1px dashed var(--btn-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .dow-row, .cal-grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr)) minmax(0, 1.12fr);
+      gap: 6px;
+    }
+
+    .hide-wknd .dow-row,
+    .hide-wknd .cal-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.18fr);
+    }
+
+    .hide-wknd .is-wknd { display: none !important; }
+
+    .dow {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      padding: 2px 0 6px;
+    }
+
+    .cell {
+      position: relative;
+      min-height: 76px;
+      border-radius: 9px;
+      border: 1px solid var(--cell-border);
+      background: var(--cell-bg);
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.1s;
+      overflow: hidden;
+    }
+
+    .cell.clickable { cursor: pointer; }
+    .cell.clickable:active { transform: scale(0.97); }
+
+    .cell.out {
+      background: var(--out-bg);
+      border-color: var(--out-border);
+    }
+
+    .cell.win {
+      background: var(--win-bg);
+      border-color: var(--win-border);
+    }
+
+    .cell.loss {
+      background: var(--loss-bg);
+      border-color: var(--loss-border);
+    }
+
+    .cell.today {
+      box-shadow: inset 0 0 0 1.5px var(--today-ring);
+    }
+
+    .cell.week-zero {
+      background: var(--w-zero-bg);
+      border-color: var(--w-zero-border);
+    }
+
+    .cell.week-win {
+      background: var(--w-win-bg);
+      border-color: var(--w-win-border);
+    }
+
+    .cell.week-loss {
+      background: var(--w-loss-bg);
+      border-color: var(--w-loss-border);
+    }
+
+    .cell-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 2px;
+    }
+
+    .tr-count {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .day-num {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-left: auto;
+    }
+
+    .pnl-val {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      letter-spacing: -0.02em;
+    }
+
+    .cell.out .tr-count,
+    .cell.out .day-num,
+    .cell.out .pnl-val { color: var(--out-text); }
+
+    .cell.win .pnl-val { color: var(--win-text); }
+    .cell.loss .pnl-val { color: var(--loss-text); }
+
+    .cell.week-win .tr-count,
+    .cell.week-win .day-num,
+    .cell.week-win .pnl-val { color: var(--w-win-text); }
+
+    .cell.week-loss .tr-count,
+    .cell.week-loss .day-num,
+    .cell.week-loss .pnl-val { color: var(--w-loss-text); }
+
+    .cell.week-zero .pnl-val { color: var(--text-muted); }
+
+    .footer {
+      margin-top: 12px;
+      border-radius: 10px;
+      padding: 11px 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--w-zero-bg);
+      border: 1px solid var(--w-zero-border);
+    }
+
+    .footer.win {
+      background: var(--foot-win-bg);
+      border-color: var(--foot-win-border);
+    }
+
+    .footer.loss {
+      background: var(--foot-loss-bg);
+      border-color: var(--foot-loss-border);
+    }
+
+    .foot-left {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .foot-right {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-left: auto;
+    }
+
+    .foot-lbl { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+    .foot-total { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+    .footer.win .foot-total { color: var(--win-text); }
+    .footer.loss .foot-total { color: var(--loss-text); }
+    .foot-tr { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+    /* Modal detalle del día */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 75vh;
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--cell-border);
+    }
+
+    .modal-title { font-size: 15px; font-weight: 700; }
+    .modal-sum { font-size: 15px; font-weight: 800; }
+    .modal-sum.win { color: var(--win-text); }
+    .modal-sum.loss { color: var(--loss-text); }
+
+    .trade-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 10px;
+      border-radius: 9px;
+      background: var(--btn-bg);
+      margin-bottom: 7px;
+      font-size: 13px;
+    }
+
+    .trade-left { display: flex; flex-direction: column; gap: 2px; }
+    .trade-sym { font-weight: 700; display: flex; align-items: center; gap: 6px; }
+    .badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 5px;
+      border-radius: 4px;
+    }
+    .badge.buy { background: var(--win-bg); color: var(--win-text); }
+    .badge.sell { background: var(--loss-bg); color: var(--loss-text); }
+    .trade-meta { font-size: 11px; color: var(--text-muted); }
+    .trade-pnl { font-weight: 800; font-size: 14px; }
+    .trade-pnl.win { color: var(--win-text); }
+    .trade-pnl.loss { color: var(--loss-text); }
+
+    /* Optimización para pantalla vertical de celular */
+    @media (max-width: 600px) {
+      body { padding: 8px 6px 20px; }
+      .card { padding: 11px 9px; border-radius: 14px; }
+      .dow-row, .cal-grid { gap: 4px; }
+      .cell { min-height: 60px; padding: 4px 5px; border-radius: 7px; }
+      .tr-count { font-size: 9px; }
+      .day-num { font-size: 10px; }
+      .pnl-val { font-size: 10.5px; }
+      .filter-lbl { display: none; }
+      .foot-total { font-size: 17px; }
+      .nav-group { width: 100%; justify-content: space-between; order: 2; }
+      .controls { margin-left: auto; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card" id="appCard">
+    <div class="header">
+      <div class="acc-block">
+        <div class="acc-row">
+          <span class="live-dot" id="liveDot"></span>
+          <span class="acc-name" id="accName">Mi Cuenta MT5</span>
+        </div>
+        <div class="sync-sub" id="syncSub">Conectando historial...</div>
+      </div>
+
+      <div class="nav-group">
+        <button class="btn" id="btnPrev" aria-label="Mes anterior">&lt;</button>
+        <div class="month-label" id="monthLabel">—</div>
+        <button class="btn" id="btnNext" aria-label="Mes siguiente">&gt;</button>
+        <button class="btn" id="btnToday">Hoy</button>
+      </div>
+
+      <div class="controls">
+        <span class="filter-lbl">Vista:</span>
+        <button class="btn" id="btnDays" title="Mostrar 5 o 7 días">7D</button>
+        <button class="btn" id="btnUnit" title="Cambiar entre $ y %">$</button>
+        <button class="btn" id="btnTheme" title="Modo claro u oscuro">Oscuro</button>
+        <button class="btn" id="btnRefresh" title="Actualizar ahora">↻</button>
+      </div>
+    </div>
+
+    <div class="notice" id="noticeBox"></div>
+
+    <div class="dow-row">
+      <div class="dow">Lun</div>
+      <div class="dow">Mar</div>
+      <div class="dow">Mié</div>
+      <div class="dow">Jue</div>
+      <div class="dow">Vie</div>
+      <div class="dow is-wknd">Sáb</div>
+      <div class="dow is-wknd">Dom</div>
+      <div class="dow">Sem</div>
+    </div>
+
+    <div class="cal-grid" id="calGrid"></div>
+
+    <div class="footer" id="footerBar">
+      <div class="foot-left">
+        <span id="footDays">Días: 0G / 0P</span>
+        <span id="footBal">Balance: —</span>
+      </div>
+      <div class="foot-right">
+        <span class="foot-lbl">Total mes:</span>
+        <span class="foot-total" id="footTotal">$0.00</span>
+        <span class="foot-tr" id="footTrades">0 trades</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="modal-title" id="modalTitle">Detalle</div>
+          <div class="sync-sub" id="modalSub"></div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="modal-sum" id="modalSum"></div>
+          <button class="btn" id="btnCloseModal">✕</button>
+        </div>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const MONTHS_ES = [
+      "Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
+      "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"
+    ];
+
+    const state = {
+      year: new Date().getFullYear(),
+      month: new Date().getMonth(), // 0..11
+      showPct: localStorage.getItem("pnl_pct") === "1",
+      dark: localStorage.getItem("pnl_dark") === "1",
+      hideWknd: localStorage.getItem("pnl_5d") === "1",
+      data: null
+    };
+
+    function pad2(n) { return String(n).padStart(2, "0"); }
+    function dateKey(y, m, d) { return `${y}-${pad2(m + 1)}-${pad2(d)}`; }
+
+    function formatMoney(v, compact = false) {
+      const abs = Math.abs(v);
+      const sign = v < -0.004 ? "-" : "";
+      if (compact && abs >= 10000) {
+        return `${sign}$${(abs / 1000).toFixed(1)}k`;
+      }
+      return `${sign}$${abs.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatVal(v, compact = false) {
+      if (!state.showPct) return formatMoney(v, compact);
+      const bal = state.data && state.data.balance > 0 ? state.data.balance : 0;
+      const pct = bal > 0 ? (v / bal) * 100 : 0;
+      if (pct > 0.004) return `+${pct.toFixed(2)}%`;
+      if (pct < -0.004) return `-${Math.abs(pct).toFixed(2)}%`;
+      return "0.00%";
+    }
+
+    function formatTradesLabel(n, shortMode) {
+      if (shortMode) return `${n}t`;
+      return n === 1 ? "1 trade" : `${n} trades`;
+    }
+
+    function applyPreferences() {
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("appCard").classList.toggle("hide-wknd", state.hideWknd);
+      document.getElementById("btnUnit").textContent = state.showPct ? "%" : "$";
+      document.getElementById("btnTheme").textContent = state.dark ? "Claro" : "Oscuro";
+      document.getElementById("btnDays").textContent = state.hideWknd ? "5D" : "7D";
+      document.getElementById("btnDays").classList.toggle("active", state.hideWknd);
+      document.getElementById("metaTheme").setAttribute("content", state.dark ? "#141923" : "#ffffff");
+    }
+
+    function render() {
+      applyPreferences();
+      const shortMode = window.innerWidth <= 520 && !state.hideWknd;
+      const daysMap = (state.data && state.data.days) ? state.data.days : {};
+      const tradesList = (state.data && state.data.trades) ? state.data.trades : [];
+
+      document.getElementById("monthLabel").textContent = `${MONTHS_ES[state.month]} ${state.year}`;
+
+      if (state.data) {
+        document.getElementById("accName").textContent = state.data.account || "Mi Cuenta MT5";
+        document.getElementById("syncSub").textContent = `Actualizado: ${state.data.updated || "—"}`;
+        document.getElementById("footBal").textContent = `Balance: ${formatMoney(state.data.balance || 0)}`;
+        document.getElementById("liveDot").classList.remove("stale");
+      }
+
+      const first = new Date(state.year, state.month, 1);
+      const offsetMon = (first.getDay() + 6) % 7; // 0=Lun .. 6=Dom
+      const gridStart = new Date(state.year, state.month, 1 - offsetMon);
+
+      const now = new Date();
+      const todayStr = dateKey(now.getFullYear(), now.getMonth(), now.getDate());
+
+      const grid = document.getElementById("calGrid");
+      grid.innerHTML = "";
+
+      let monthPnL = 0;
+      let monthTrades = 0;
+      let winDays = 0;
+      let lossDays = 0;
+
+      for (let w = 0; w < 6; w++) {
+        let weekPnL = 0;
+        let weekTrades = 0;
+
+        for (let d = 0; d < 7; d++) {
+          const cur = new Date(gridStart.getFullYear(), gridStart.getMonth(), gridStart.getDate() + w * 7 + d);
+          const key = dateKey(cur.getFullYear(), cur.getMonth(), cur.getDate());
+          const inMonth = (cur.getFullYear() === state.year && cur.getMonth() === state.month);
+          const rec = daysMap[key] || { pnl: 0, trades: 0 };
+
+          if (inMonth) {
+            weekPnL += rec.pnl;
+            weekTrades += rec.trades;
+            if (rec.trades > 0) {
+              if (rec.pnl > 0.004) winDays++;
+              else if (rec.pnl < -0.004) lossDays++;
+            }
+          }
+
+          const cell = document.createElement("div");
+          cell.className = "cell";
+          if (d >= 5) cell.classList.add("is-wknd");
+          if (!inMonth) {
+            cell.classList.add("out");
+          } else if (rec.trades > 0 && rec.pnl > 0.004) {
+            cell.classList.add("win");
+          } else if (rec.trades > 0 && rec.pnl < -0.004) {
+            cell.classList.add("loss");
+          }
+          if (key === todayStr) cell.classList.add("today");
+
+          const trHtml = rec.trades > 0 ? `<span class="tr-count">${formatTradesLabel(rec.trades, shortMode)}</span>` : `<span></span>`;
+          const pnlHtml = rec.trades > 0 ? `<div class="pnl-val">${formatVal(rec.pnl, shortMode)}</div>` : `<div class="pnl-val"></div>`;
+
+          cell.innerHTML = `
+            <div class="cell-top">
+              ${trHtml}
+              <span class="day-num">${cur.getDate()}</span>
+            </div>
+            ${pnlHtml}
+          `;
+
+          if (rec.trades > 0) {
+            cell.classList.add("clickable");
+            cell.addEventListener("click", () => openDayModal(key, rec, tradesList));
+          }
+
+          grid.appendChild(cell);
+        }
+
+        monthPnL += weekPnL;
+        monthTrades += weekTrades;
+
+        const wCell = document.createElement("div");
+        wCell.className = "cell " + (
+          weekTrades > 0 && weekPnL > 0.004 ? "week-win" :
+          weekTrades > 0 && weekPnL < -0.004 ? "week-loss" : "week-zero"
+        );
+        wCell.innerHTML = `
+          <div class="cell-top">
+            <span class="tr-count">${formatTradesLabel(weekTrades, shortMode)}</span>
+            <span class="day-num">w${w + 1}</span>
+          </div>
+          <div class="pnl-val">${formatVal(weekPnL, shortMode)}</div>
+        `;
+        grid.appendChild(wCell);
+      }
+
+      const footer = document.getElementById("footerBar");
+      footer.className = "footer" + (monthPnL > 0.004 ? " win" : (monthPnL < -0.004 ? " loss" : ""));
+      const totalDays = winDays + lossDays;
+      const wr = totalDays > 0 ? Math.round((winDays / totalDays) * 100) : 0;
+      document.getElementById("footDays").textContent = `Días: ${winDays}G / ${lossDays}P (${wr}%)`;
+      document.getElementById("footTotal").textContent = formatVal(monthPnL, false);
+      document.getElementById("footTrades").textContent = formatTradesLabel(monthTrades, false);
+    }
+
+    function openDayModal(dateStr, rec, tradesList) {
+      const [y, m, d] = dateStr.split("-");
+      document.getElementById("modalTitle").textContent = `${Number(d)} de ${MONTHS_ES[Number(m) - 1]} ${y}`;
+      document.getElementById("modalSub").textContent = formatTradesLabel(rec.trades, false);
+
+      const sumEl = document.getElementById("modalSum");
+      sumEl.textContent = formatVal(rec.pnl, false);
+      sumEl.className = "modal-sum " + (rec.pnl >= 0 ? "win" : "loss");
+
+      const dayTrades = tradesList.filter(t => t.d === dateStr);
+      const body = document.getElementById("modalBody");
+
+      if (dayTrades.length === 0) {
+        body.innerHTML = `<div class="sync-sub">Sin desglose individual guardado para esta fecha.</div>`;
+      } else {
+        body.innerHTML = dayTrades.map(t => {
+          const isWin = t.p >= 0;
+          const dirCls = t.dir === "BUY" ? "buy" : "sell";
+          return `
+            <div class="trade-row">
+              <div class="trade-left">
+                <div class="trade-sym">
+                  <span>${t.s}</span>
+                  <span class="badge ${dirCls}">${t.dir}</span>
+                </div>
+                <div class="trade-meta">${t.t} · ${Number(t.v).toFixed(2)} lotes</div>
+              </div>
+              <div class="trade-pnl ${isWin ? "win" : "loss"}">${formatVal(t.p, false)}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("modalBackdrop").classList.add("open");
+    }
+
+    async function loadData(manual = false) {
+      const notice = document.getElementById("noticeBox");
+      if (manual) document.getElementById("syncSub").textContent = "Actualizando...";
+      try {
+        const res = await fetch(`pnl.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error("Aún no se ha subido pnl.json desde MT5.");
+        state.data = await res.json();
+        notice.style.display = "none";
+      } catch (err) {
+        document.getElementById("liveDot").classList.add("stale");
+        document.getElementById("syncSub").textContent = "Esperando primera sincronización de MT5";
+        notice.textContent = "Aún no existe el archivo pnl.json en el repositorio. Carga el EA SYNC_CALENDARIO_WEB en tu MT5 y en segundos aparecerán tus datos automáticamente.";
+        notice.style.display = "block";
+      }
+      render();
+    }
+
+    document.getElementById("btnPrev").onclick = () => {
+      state.month--;
+      if (state.month < 0) { state.month = 11; state.year--; }
+      render();
+    };
+    document.getElementById("btnNext").onclick = () => {
+      state.month++;
+      if (state.month > 11) { state.month = 0; state.year++; }
+      render();
+    };
+    document.getElementById("btnToday").onclick = () => {
+      const n = new Date();
+      state.year = n.getFullYear();
+      state.month = n.getMonth();
+      render();
+    };
+    document.getElementById("btnUnit").onclick = () => {
+      state.showPct = !state.showPct;
+      localStorage.setItem("pnl_pct", state.showPct ? "1" : "0");
+      render();
+    };
+    document.getElementById("btnTheme").onclick = () => {
+      state.dark = !state.dark;
+      localStorage.setItem("pnl_dark", state.dark ? "1" : "0");
+      render();
+    };
+    document.getElementById("btnDays").onclick = () => {
+      state.hideWknd = !state.hideWknd;
+      localStorage.setItem("pnl_5d", state.hideWknd ? "1" : "0");
+      render();
+    };
+    document.getElementById("btnRefresh").onclick = () => loadData(true);
+    document.getElementById("btnCloseModal").onclick = () => document.getElementById("modalBackdrop").classList.remove("open");
+    document.getElementById("modalBackdrop").onclick = (e) => {
+      if (e.target.id === "modalBackdrop") e.target.classList.remove("open");
+    };
+
+    window.addEventListener("resize", render);
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden) loadData(false);
+    });
+
+    loadData(false);
+    setInterval(() => loadData(false), 60000);
+  </script>
+</body>
+</html>
