@@ -1,0 +1,6 @@
+{
+  "updated_utc": 1796178664,
+  "accounts": [
+    {"login":26469004,"label":"Vantage (DEMO #26469004)","broker":"Vantage","type":"DEMO","currency":"USD","balance":24400.60,"equity":24400.60,"trades_count":24,"updated_utc":1796178663,"file":"data/acc_26469004.json"}
+  ]
+}
