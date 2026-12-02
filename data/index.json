@@ -1,7 +1,7 @@
 {
-  "updated_utc": 1796214794,
+  "updated_utc": 1796215743,
   "accounts": [
-    {"login":26469004,"label":"Vantage (DEMO #26469004)","broker":"Vantage","type":"DEMO","currency":"USD","balance":24400.60,"equity":24400.60,"trades_count":24,"updated_utc":1796214781,"file":"data/acc_26469004.json"},
-    {"login":83135707,"label":"Exness Technologies (DEMO #83135707)","broker":"Exness Technologies","type":"DEMO","currency":"USD","balance":25480.29,"equity":25499.79,"trades_count":48,"updated_utc":1796214792,"file":"data/acc_83135707.json"}
+    {"login":83135707,"label":"Exness Technologies (DEMO #83135707)","broker":"Exness Technologies","type":"DEMO","currency":"USD","balance":25480.29,"equity":25499.79,"trades_count":48,"updated_utc":1796214792,"file":"data/acc_83135707.json"},
+    {"login":26469004,"label":"Vantage (DEMO #26469004)","broker":"Vantage","type":"DEMO","currency":"USD","balance":24400.60,"equity":24400.60,"trades_count":24,"updated_utc":1796215741,"file":"data/acc_26469004.json"}
   ]
 }
